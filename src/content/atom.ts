@@ -1,7 +1,9 @@
 import { atom } from "jotai";
 import {
+    DISNEY_PLUS_VIDEO_SELECTOR,
     REGEX_URL_AMAZON_PRIME,
     REGEX_URL_DANIME,
+    REGEX_URL_DISNEY_PLUS,
     REGEX_URL_NETFLIX,
     REGEX_URL_NICONICO,
     REGEX_URL_PRIME_VIDDEO,
@@ -15,6 +17,7 @@ import {
     URL_TYPE_NOT_FOUND,
     VIDEO_NAME_AMAZON_PRIME,
     VIDEO_NAME_DANIME,
+    VIDEO_NAME_DISNEY_PLUS,
     VIDEO_NAME_NETFLIX,
     VIDEO_NAME_NICONICO,
     VIDEO_NAME_TVER,
@@ -211,6 +214,12 @@ export const getVideo = atom(
 
                 newVideo.pageType = VIDEO_NAME_NETFLIX;
                 // タブ変更はnetflixはpublic/adjustimer-netflix-loader.jsで行う
+                break;
+            case REGEX_URL_DISNEY_PLUS.test(update.currentLocation.href):
+                targetVideoTitle = document.querySelector(DISNEY_PLUS_VIDEO_SELECTOR)?.getAttribute("aria-label") || document.title;
+                targetVideoSubTitle = document.querySelector("disney-web-player")
+                    ?.getAttribute("data-adjustimer-disney-subtitle") ?? "";
+                newVideo.pageType = VIDEO_NAME_DISNEY_PLUS;
                 break;
             case REGEX_URL_UNEXT.test(update.currentLocation.href):
                 targetVideoTitle = document.querySelector("h2[class^=styles__Title]")

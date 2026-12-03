@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "AdjusTimer",
     "description": "再生動画の再生時間を別ウィンドウで映す拡張",
-    "version": "3.6.2",
+    "version": "3.7.0",
     "content_scripts": [
       {
         "js": ["src/content/index.tsx"],
@@ -16,7 +16,8 @@
           "https://tver.jp/*",
           "https://www.nicovideo.jp/watch/*",
           "https://www.netflix.com/*",
-          "https://video.unext.jp/*"
+          "https://video.unext.jp/*",
+          "https://*.disneyplus.com/*"
         ]
       }
     ],
@@ -34,6 +35,10 @@
     },
     "permissions": ["contextMenus", "tabs", "storage"],
     "web_accessible_resources": [
+      {
+        "resources": ["adjustimer-disney-plus-loader.js"],
+        "matches": ["https://*.disneyplus.com/*"]
+      },
       {
         "resources": [
           "adjustimer-netflix-loader.js",

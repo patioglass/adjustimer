@@ -9,6 +9,7 @@ import {
     CONTENT_SCRIPT_TYPE_UPDATE,
     REGEX_URL_AMAZON_PRIME,
     REGEX_URL_DANIME,
+    REGEX_URL_DISNEY_PLUS,
     REGEX_URL_NETFLIX,
     REGEX_URL_NICONICO,
     REGEX_URL_PRIME_VIDDEO,
@@ -20,6 +21,19 @@ import {
 import { useMutationObserver } from "../hooks";
 
 let isAdjusTimer = false;
+
+const findDisneyPlusTimeline = (root: Element | ShadowRoot): Element | null => {
+    const timeline = root.querySelector('[data-qa="progress-bar.seekableRange"][aria-valuenow]');
+    if (timeline) return timeline;
+
+    for (const element of root.querySelectorAll("*")) {
+        if (element.shadowRoot) {
+            const timeline = findDisneyPlusTimeline(element.shadowRoot);
+            if (timeline) return timeline;
+        }
+    }
+    return null;
+};
 
 const VideoInfo = (): ReactElement => {
     const [ video, setVideo ] = useAtom(getVideo); // AdjusTimer側に送るvideo情報
@@ -79,6 +93,10 @@ const VideoInfo = (): ReactElement => {
      *
      */
     const updateVideoElement = (): void => {
+        if (REGEX_URL_DISNEY_PLUS.test(currentLocation.href)) {
+            updateVideo();
+            return;
+        }
         // 現在のページのvideo要素を取得しなおす
         const currentVideoElement = getVideoElement(currentLocation);
         if (currentVideoElement) {
@@ -94,6 +112,17 @@ const VideoInfo = (): ReactElement => {
     }
     // headタグの変化でページ移動を検出
     useMutationObserver(document.head, updateLocation);
+
+    const isDisneyPlus = location.hostname === "www.disneyplus.com" || location.hostname === "disneyplus.com";
+    useEffect(() => {
+        if (!isDisneyPlus) return;
+
+        injectScript(chrome.runtime.getURL("adjustimer-disney-plus-loader.js"), "body");
+        const interval = window.setInterval(() => {
+            if (REGEX_URL_DISNEY_PLUS.test(location.href)) updateVideo();
+        }, 500);
+        return () => window.clearInterval(interval);
+    }, [isDisneyPlus]);
 
     // netflix対応（atom側でタイトルの変更があった際にupdateLocationSignalの変更を検知する）
     useEffect(() => {
@@ -119,9 +148,27 @@ const VideoInfo = (): ReactElement => {
     const updateVideo = (): void => {
         if (!isAdjusTimer) return;
 
+        let currentTime = videoElement?.currentTime;
+        if (REGEX_URL_DISNEY_PLUS.test(currentLocation.href)) {
+            const positionMs = document.querySelector("disney-web-player")
+                ?.getAttribute("data-adjustimer-disney-position-ms");
+            if (positionMs?.trim()) {
+                currentTime = Number(positionMs) / 1000;
+            } else {
+                const playerUi = document.querySelector("disney-web-player-ui");
+                const timeline = playerUi && (findDisneyPlusTimeline(playerUi)
+                    ?? (playerUi.shadowRoot && findDisneyPlusTimeline(playerUi.shadowRoot)));
+                const value = timeline?.getAttribute("aria-valuenow");
+                if (!value?.trim()) return;
+                currentTime = Number(value);
+            }
+
+            if (!Number.isFinite(currentTime) || currentTime < 0) return;
+        }
+
         setVideo({
             currentLocation: currentLocation,
-            currentTime: videoElement?.currentTime
+            currentTime
         });
         const updateVideoState: VideoState = {
             title: video.title,
