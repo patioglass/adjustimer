@@ -7,6 +7,7 @@ import netflixLogo from '../../public/netflix-logo.png';
 import niconicoLogo from '../../public/niconico-logo.png';
 import tverLogo from '../../public/tver-logo.png';
 import unextLogo from '../../public/u-next-logo.png';
+import disneyLogo from '../../public/disney-logo.png';
 import demo1 from '../../public/readme_image01.jpg'
 import demo2 from '../../public/readme_image02.jpg'
 import { ReactElement } from 'react';
@@ -49,7 +50,7 @@ const Home =  (): ReactElement => {
             <p>対応サイト</p>
             <p className="text-xs">- supported -</p>
         </h2>
-        <section className="py-20 px-8 text-center text-white w-auto m-auto flex justify-center items-center gap-4">
+        <section className="py-20 px-8 text-center text-white w-auto m-auto flex flex-wrap justify-center items-center gap-4">
             <img className="w-30" src={primeLogo} />
             <img className="w-50" src={danimeLogo} />
             <img className="w-50" src={youtubeLogo} />
@@ -57,6 +58,7 @@ const Home =  (): ReactElement => {
             <img className="w-50" src={niconicoLogo} />
             <img className="w-50" src={tverLogo} />
             <img className="w-50" src={unextLogo} />
+            <img className="w-50" src={disneyLogo} alt="Disney+" />
         </section>
 
         {/* How to Use */}
